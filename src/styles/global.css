@@ -78,6 +78,73 @@ textarea {
   background: var(--bg-deep);
 }
 
+/* Màn hình Preloader / Splash Screen logo DK vector */
+.preloader-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 45%, rgba(20, 24, 32, 0.92) 0%, #0b0d10 78%),
+    #0b0d10;
+}
+
+.preloader-splash__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.preloader-splash__logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  will-change: transform, opacity;
+}
+
+.preloader-splash__svg {
+  width: min(360px, 72vw);
+  height: auto;
+  overflow: visible;
+}
+
+.preloader-splash__caption {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.preloader-splash__skip {
+  position: fixed;
+  top: 1.3rem;
+  right: clamp(1.25rem, 4vw, 3rem);
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  background: rgba(22, 26, 34, 0.9);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.preloader-splash__skip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+  background: #1c222e;
+}
+
 /* Khu vực trình diễn 3D chạy từ 0% - 100% (dùng sticky để cuộn tiếp xuống 2 phần lớn bên dưới) */
 .experience-section {
   position: relative;

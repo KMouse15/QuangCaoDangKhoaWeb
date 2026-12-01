@@ -19,6 +19,7 @@ import { ScrollProgressNav } from './components/ScrollProgressNav';
 import { PartnerMarquee } from './components/PartnerMarquee';
 import { SignboardStripCarousel } from './components/SignboardStripCarousel';
 import { SiteFooter } from './components/SiteFooter';
+import { PreloaderSplash } from './components/PreloaderSplash';
 import { ProjectModal } from './components/ProjectModal';
 import { QuoteModal } from './components/QuoteModal';
 import {
@@ -43,8 +44,10 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState<SignboardProject | null>(null);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteProjectRef, setQuoteProjectRef] = useState<SignboardProject | null>(null);
+  const [showPreloader, setShowPreloader] = useState(true);
 
   const isModalOpen = Boolean(selectedProject) || quoteModalOpen;
+  const lockScroll = isModalOpen || showPreloader;
 
   // Khởi tạo Lenis + GSAP ScrollTrigger riêng cho vùng 3D (0% -> 100%) và theo dõi 2 phần lớn bên dưới
   useEffect(() => {
@@ -123,12 +126,12 @@ export function App() {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (isModalOpen) {
+    if (lockScroll) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [isModalOpen]);
+  }, [lockScroll]);
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -234,8 +237,14 @@ export function App() {
   const stage1Opacity = Math.max(0, Math.min(1, 1 - (progress - 0.19) / 0.1));
   const stage2Opacity = Math.max(0, Math.min(1, (progress - 0.26) / 0.08));
 
+  const handlePreloaderComplete = useCallback(() => {
+    setShowPreloader(false);
+  }, []);
+
   return (
     <div className="app-root">
+      {showPreloader && <PreloaderSplash onComplete={handlePreloaderComplete} />}
+
       {/* Header cố định trên cùng */}
       <header className={`top-bar ${in3DZone ? '' : 'is-scrolled'}`}>
         <a
