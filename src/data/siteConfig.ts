@@ -25,10 +25,9 @@ export const SITE_CONFIG = {
     zaloHref: 'https://zalo.me/0907841995',
     email: 'dangkhoaad@gmail.com',
     address: '575A Nguyễn Ảnh Thủ, Phường Tân Thới Hiệp, TP.HCM',
-    mapsUrl:
-      'https://www.google.com/maps/place/Qu%E1%BA%A3ng+C%C3%A1o+%C4%90%C4%83ng+Khoa+Design+Laser+Led+In+K%E1%BB%B9+Thu%E1%BA%ADt+S%E1%BB%91+Khung+Tranh/@10.8830301,106.6288331,19z/data=!4m6!3m5!1s0x3174d5ffd5c17bb9:0xf95d6ff58d926de9!8m2!3d10.8827229!4d106.6290249!16s%2Fg%2F11qn9x7sgs?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D',
+    mapsUrl: 'https://maps.app.goo.gl/eP9rknYvDDGxtfAEA',
     mapsEmbedUrl:
-      'https://maps.google.com/maps?q=10.8827229,106.6290249+(Qu%E1%BA%A3ng%20C%C3%A1o%20%C4%90%C4%83ng%20Khoa)&z=17&hl=vi&output=embed',
+      'https://maps.google.com/maps?cid=17968641188711001577&hl=vi&z=19&output=embed',
     workingHours: 'Thứ 2 – Chủ nhật · 07:00 – 21:00',
   },
 

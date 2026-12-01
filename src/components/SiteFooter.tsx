@@ -111,10 +111,10 @@ export function SiteFooter({ onOpenQuote, onSelectStage }: SiteFooterProps) {
 
             <div className="footer-map-card">
               <iframe
-                title="Bản đồ vị trí Công ty TNHH Quảng Cáo Đăng Khoa"
+                title="Bản đồ vị trí Quảng Cáo Đăng Khoa"
                 src={SITE_CONFIG.contact.mapsEmbedUrl}
                 className="footer-map-card__frame"
-                loading="lazy"
+                loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
               />
               <a
