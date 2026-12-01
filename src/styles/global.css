@@ -1044,6 +1044,42 @@ textarea {
   color: var(--accent-brass);
 }
 
+.footer-map-card {
+  margin-top: 1rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+}
+
+.footer-map-card__frame {
+  display: block;
+  width: 100%;
+  height: 148px;
+  border: 0;
+  filter: brightness(0.92) contrast(1.04);
+}
+
+.footer-map-card__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.56rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-brass);
+  text-decoration: none;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-panel);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.footer-map-card__link:hover {
+  background: #1a202a;
+  color: var(--accent-brass-hover);
+}
+
 .footer-bottom {
   margin-top: 2.4rem;
   padding-top: 1.25rem;

@@ -81,7 +81,7 @@ export function SiteFooter({ onOpenQuote, onSelectStage }: SiteFooterProps) {
             </div>
           </div>
 
-          {/* Cột 4: Thông tin liên hệ */}
+          {/* Cột 4: Thông tin liên hệ & Ghim bản đồ */}
           <div className="footer-col">
             <h3 className="footer-col__title">Liên hệ tư vấn</h3>
             <ul className="footer-contact">
@@ -95,13 +95,38 @@ export function SiteFooter({ onOpenQuote, onSelectStage }: SiteFooterProps) {
               </li>
               <li>
                 <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
-                <span>{SITE_CONFIG.contact.address}</span>
+                <a
+                  href={SITE_CONFIG.contact.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {SITE_CONFIG.contact.address}
+                </a>
               </li>
               <li>
                 <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
                 <span>{SITE_CONFIG.contact.workingHours}</span>
               </li>
             </ul>
+
+            <div className="footer-map-card">
+              <iframe
+                title="Bản đồ vị trí Công ty TNHH Quảng Cáo Đăng Khoa"
+                src={SITE_CONFIG.contact.mapsEmbedUrl}
+                className="footer-map-card__frame"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href={SITE_CONFIG.contact.mapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="footer-map-card__link"
+              >
+                <span>Mở Google Maps chỉ đường</span>
+                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
 
