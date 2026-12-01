@@ -3,8 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { clamp01, scrollState, smoothstep } from '../state/scrollStore';
 
-const SPARK_COUNT = 160;
-const GLITTER_COUNT = 140;
+const SPARK_COUNT = 90;
+const GLITTER_COUNT = 75;
 
 const GLITTER_COLORS = [
   '#e4b86b', // Vàng đồng studio

@@ -3,92 +3,93 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { clamp01, scrollState, smoothstep } from '../state/scrollStore';
 
+// Chuyển đổi tọa độ chuẩn xác từ ảnh assets/logocty.jpg (1147x958) sang không gian 3D quanh tâm (574, 510)
+const px = (x: number) => (x - 574) / 360;
+const py = (y: number) => (510 - y) / 360;
+
 /**
- * Tạo hình khối 3D nổi khối mô phỏng chính xác logo DK trong assets/logocty.jpg:
- * - Khung tam giác xanh dương có khoảng mở bên cạnh phải
- * - Chữ D đỏ cách điệu có đuôi cong bên dưới
- * - Chữ K đỏ với thân đứng, chân cong phải và chiếc lá xanh phía trên
+ * Dựng khối 3D chuẩn tỷ lệ từ assets/logocty.jpg:
+ * - Khung tam giác xanh dương có khoảng mở bên trên-phải và tách biệt rõ với chân chữ K
+ * - Chữ D đỏ hở nét bên dưới (không liền vòng kín)
+ * - Thân + chân chữ K đỏ và chiếc lá xanh phía trên
  */
 function buildDkLogoGeometries() {
   const extrudeMain: THREE.ExtrudeGeometryOptions = {
-    depth: 0.24,
+    depth: 0.22,
     bevelEnabled: true,
-    bevelThickness: 0.055,
-    bevelSize: 0.04,
-    bevelSegments: 5,
-    curveSegments: 28,
+    bevelThickness: 0.05,
+    bevelSize: 0.036,
+    bevelSegments: 4,
+    curveSegments: 24,
   };
 
-  // 1. Khung tam giác xanh dương (hở đoạn chéo trên-phải giống logo gốc)
+  // 1. Khung tam giác xanh dương (đo chính xác theo bbox 62..1076 x 68..906, chừa khoảng hở cho lá & chân K)
   const triShape = new THREE.Shape();
-  triShape.moveTo(0.0, 1.48);
-  triShape.lineTo(-1.42, -0.96);
-  triShape.lineTo(1.42, -0.96);
-  triShape.lineTo(1.04, -0.35);
-  triShape.lineTo(0.84, -0.47);
-  triShape.lineTo(1.07, -0.76);
-  triShape.lineTo(-1.08, -0.76);
-  triShape.lineTo(0.0, 1.12);
-  triShape.lineTo(0.36, 0.5);
-  triShape.lineTo(0.54, 0.6);
+  triShape.moveTo(px(718), py(354));
+  triShape.quadraticCurveTo(px(738), py(358), px(750), py(338));
+  triShape.lineTo(px(574), py(68));
+  triShape.lineTo(px(62), py(906));
+  triShape.lineTo(px(1076), py(906));
+  triShape.lineTo(px(984), py(778));
+  triShape.lineTo(px(922), py(778));
+  triShape.lineTo(px(964), py(840));
+  triShape.lineTo(px(166), py(840));
+  triShape.lineTo(px(574), py(178));
+  triShape.lineTo(px(686), py(352));
+  triShape.quadraticCurveTo(px(700), py(356), px(718), py(354));
   triShape.closePath();
 
   const triangleGeo = new THREE.ExtrudeGeometry(triShape, {
     ...extrudeMain,
-    depth: 0.2,
+    depth: 0.19,
   });
 
-  // 2. Chữ D đỏ cách điệu (lỗ chữ bên trong + đuôi cong sang trái)
+  // 2. Chữ D đỏ HỞ NÉT giống ảnh gốc: móc trái dừng lại ở x=512, không nối liền vào thân cong bên phải
   const dShape = new THREE.Shape();
-  dShape.moveTo(-0.46, 0.34);
-  dShape.lineTo(0.02, 0.34);
-  dShape.bezierCurveTo(0.24, 0.34, 0.32, 0.14, 0.32, -0.05);
-  dShape.bezierCurveTo(0.32, -0.36, 0.08, -0.56, -0.56, -0.62);
-  dShape.bezierCurveTo(-0.34, -0.52, -0.06, -0.34, -0.04, -0.14);
-  dShape.lineTo(-0.46, -0.14);
+  dShape.moveTo(px(442), py(420));
+  dShape.lineTo(px(596), py(420));
+  dShape.bezierCurveTo(px(646), py(420), px(664), py(468), px(660), py(542));
+  dShape.bezierCurveTo(px(652), py(646), px(558), py(736), px(398), py(754));
+  dShape.bezierCurveTo(px(480), py(706), px(574), py(626), px(586), py(536));
+  dShape.bezierCurveTo(px(592), py(492), px(584), py(474), px(564), py(474));
+  dShape.lineTo(px(494), py(474));
+  dShape.lineTo(px(486), py(548));
+  dShape.lineTo(px(513), py(548));
+  dShape.lineTo(px(513), py(608));
+  dShape.lineTo(px(406), py(608));
   dShape.closePath();
-
-  const dHole = new THREE.Path();
-  dHole.moveTo(-0.28, 0.18);
-  dHole.lineTo(-0.04, 0.18);
-  dHole.bezierCurveTo(0.08, 0.18, 0.12, 0.08, 0.12, 0.01);
-  dHole.bezierCurveTo(0.12, -0.04, 0.04, -0.04, -0.28, -0.04);
-  dHole.closePath();
-  dShape.holes.push(dHole);
 
   const dGeo = new THREE.ExtrudeGeometry(dShape, extrudeMain);
 
-  // 3. Thân chữ K đỏ (cột đứng)
+  // 3. Thân đứng & chân cong chữ K đỏ (chân K dừng ở y=754, cách rõ viền xanh dương y=778 / 840)
   const kStemShape = new THREE.Shape();
-  kStemShape.moveTo(0.34, 0.34);
-  kStemShape.lineTo(0.54, 0.34);
-  kStemShape.lineTo(0.54, -0.58);
-  kStemShape.lineTo(0.34, -0.58);
+  kStemShape.moveTo(px(683), py(420));
+  kStemShape.lineTo(px(751), py(420));
+  kStemShape.lineTo(px(751), py(754));
+  kStemShape.lineTo(px(683), py(754));
   kStemShape.closePath();
   const kStemGeo = new THREE.ExtrudeGeometry(kStemShape, extrudeMain);
 
-  // 4. Chân cong chữ K đỏ
   const kLegShape = new THREE.Shape();
-  kLegShape.moveTo(0.56, -0.1);
-  kLegShape.bezierCurveTo(0.8, -0.12, 0.94, -0.34, 1.16, -0.6);
-  kLegShape.bezierCurveTo(0.92, -0.58, 0.72, -0.38, 0.56, -0.22);
+  kLegShape.moveTo(px(752), py(584));
+  kLegShape.bezierCurveTo(px(824), py(594), px(884), py(682), px(948), py(752));
+  kLegShape.bezierCurveTo(px(876), py(754), px(814), py(676), px(752), py(626));
   kLegShape.closePath();
   const kLegGeo = new THREE.ExtrudeGeometry(kLegShape, extrudeMain);
 
-  // 5. Chiếc lá xanh phía trên bên phải chữ K
+  // 4. Chiếc lá xanh lá phía trên bên phải chữ K
   const leafShape = new THREE.Shape();
-  leafShape.moveTo(0.56, -0.04);
-  leafShape.bezierCurveTo(0.62, 0.28, 0.84, 0.46, 1.12, 0.58);
-  leafShape.bezierCurveTo(1.06, 0.28, 0.88, 0.06, 0.56, -0.04);
+  leafShape.moveTo(px(762), py(586));
+  leafShape.bezierCurveTo(px(774), py(498), px(844), py(432), px(940), py(394));
+  leafShape.bezierCurveTo(px(928), py(486), px(858), py(558), px(762), py(586));
   leafShape.closePath();
   const leafGeo = new THREE.ExtrudeGeometry(leafShape, {
     ...extrudeMain,
-    depth: 0.22,
+    depth: 0.21,
   });
 
-  // Căn giữa Z cho toàn bộ khối logo
   [triangleGeo, dGeo, kStemGeo, kLegGeo, leafGeo].forEach((geo) => {
-    geo.translate(0, 0, -0.11);
+    geo.translate(0, 0, -0.1);
     geo.computeVertexNormals();
   });
 
@@ -96,9 +97,8 @@ function buildDkLogoGeometries() {
 }
 
 /**
- * Giai đoạn 1 (0% - 25% cuộn):
- * Logo 3D Công ty TNHH Quảng Cáo Đăng Khoa xoay quanh trục giữa, nghiêng nhẹ theo chuột,
- * thu nhỏ và mờ dần khi cuộn qua mốc 25%.
+ * Giai đoạn 1 (0% - 30% cuộn):
+ * Logo 3D Công ty TNHH Quảng Cáo Đăng Khoa xoay quanh trục giữa và nghiêng theo chuột.
  */
 export function LogoStage3D() {
   const outerGroupRef = useRef<THREE.Group>(null);
@@ -110,28 +110,28 @@ export function LogoStage3D() {
 
   const materials = useMemo(() => {
     const blueMat = new THREE.MeshPhysicalMaterial({
-      color: '#148ae3',
+      color: '#0088e8',
       roughness: 0.18,
-      metalness: 0.18,
-      clearcoat: 0.95,
+      metalness: 0.14,
+      clearcoat: 0.9,
       clearcoatRoughness: 0.12,
       transparent: true,
       opacity: 1,
     });
     const redMat = new THREE.MeshPhysicalMaterial({
-      color: '#e01e1e',
+      color: '#d91414',
       roughness: 0.16,
-      metalness: 0.15,
-      clearcoat: 0.95,
+      metalness: 0.14,
+      clearcoat: 0.92,
       clearcoatRoughness: 0.1,
       transparent: true,
       opacity: 1,
     });
     const greenMat = new THREE.MeshPhysicalMaterial({
-      color: '#159c3f',
+      color: '#18a84b',
       roughness: 0.2,
       metalness: 0.12,
-      clearcoat: 0.9,
+      clearcoat: 0.88,
       clearcoatRoughness: 0.14,
       transparent: true,
       opacity: 1,
@@ -166,17 +166,16 @@ export function LogoStage3D() {
     outer.position.x = isCompact ? 0 : 0.62;
     outer.position.y = (isCompact ? 1.02 : 0.24) + fadeOut * 0.65;
 
-    // Xoay quanh trục giữa + nghiêng theo chuột mượt mà
     spin.rotation.y += delta * 0.48;
-    const targetTiltX = -scrollState.mouseY * 0.24;
-    const targetTiltZ = -scrollState.mouseX * 0.12;
+    const targetTiltX = -scrollState.mouseY * 0.22;
+    const targetTiltZ = -scrollState.mouseX * 0.1;
     const targetScrollBoost = clamp01(p / 0.3) * 1.05;
 
     outer.rotation.x = THREE.MathUtils.lerp(outer.rotation.x, targetTiltX, 0.08);
     outer.rotation.z = THREE.MathUtils.lerp(outer.rotation.z, targetTiltZ, 0.08);
     outer.rotation.y = THREE.MathUtils.lerp(
       outer.rotation.y,
-      scrollState.mouseX * 0.32 + targetScrollBoost,
+      scrollState.mouseX * 0.3 + targetScrollBoost,
       0.08,
     );
 
@@ -191,16 +190,15 @@ export function LogoStage3D() {
   return (
     <group ref={outerGroupRef}>
       <group ref={spinGroupRef}>
-        <mesh geometry={geos.triangleGeo} material={materials.blueMat} castShadow />
+        <mesh geometry={geos.triangleGeo} material={materials.blueMat} />
         <mesh geometry={geos.dGeo} material={materials.redMat} position={[0, 0, 0.04]} />
         <mesh geometry={geos.kStemGeo} material={materials.redMat} position={[0, 0, 0.04]} />
         <mesh geometry={geos.kLegGeo} material={materials.redMat} position={[0, 0, 0.04]} />
         <mesh geometry={geos.leafGeo} material={materials.greenMat} position={[0, 0, 0.045]} />
       </group>
 
-      {/* Vòng đồng mảnh tạo điểm tựa không gian studio cho logo */}
       <mesh ref={ringHaloRef} rotation={[Math.PI * 0.44, 0.14, 0]} position={[0, -0.1, -0.25]}>
-        <torusGeometry args={[2.05, 0.012, 16, 96]} />
+        <torusGeometry args={[2.05, 0.012, 12, 72]} />
         <primitive object={materials.studioRingMat} attach="material" />
       </mesh>
     </group>

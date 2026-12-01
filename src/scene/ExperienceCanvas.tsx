@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { memo, Suspense, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SignboardProject } from '../data/signboards';
@@ -9,6 +9,7 @@ import { LogoStage3D } from './LogoStage3D';
 import { SignboardRing3D } from './SignboardRing3D';
 
 interface ExperienceCanvasProps {
+  enableRing: boolean;
   onSelectProject: (project: SignboardProject) => void;
   onActiveProjectChange: (index: number) => void;
 }
@@ -25,7 +26,6 @@ function CameraRig() {
   }, [camera, isCompact]);
 
   useFrame(() => {
-    // Làm mượt chuyển động chuột dùng chung cho mọi giai đoạn 3D
     scrollState.mouseX = THREE.MathUtils.lerp(scrollState.mouseX, scrollState.targetMouseX, 0.08);
     scrollState.mouseY = THREE.MathUtils.lerp(scrollState.mouseY, scrollState.targetMouseY, 0.08);
 
@@ -38,12 +38,12 @@ function CameraRig() {
     const targetZ = baseZ * (1 - stage2Weight) + ringZ * stage2Weight;
 
     const targetY = stage2Weight * (isCompact ? 0.85 : 0.92);
-    const camOffsetX = scrollState.mouseX * 0.16;
-    const camOffsetY = scrollState.mouseY * 0.1;
+    const camOffsetX = scrollState.mouseX * 0.14;
+    const camOffsetY = scrollState.mouseY * 0.09;
 
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, camOffsetX, 0.07);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY + camOffsetY, 0.07);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.07);
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, camOffsetX, 0.08);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY + camOffsetY, 0.08);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.08);
 
     const lookAtY = stage2Weight * (isCompact ? -0.15 : -0.12);
     camera.lookAt(0, lookAtY, 0);
@@ -52,33 +52,36 @@ function CameraRig() {
   return null;
 }
 
-export function ExperienceCanvas({
+export const ExperienceCanvas = memo(function ExperienceCanvas({
+  enableRing,
   onSelectProject,
   onActiveProjectChange,
 }: ExperienceCanvasProps) {
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       gl={{
         alpha: true,
         antialias: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.06,
+        toneMappingExposure: 1.05,
       }}
-      camera={{ position: [0, 0, 5.8], fov: 42, near: 0.1, far: 60 }}
+      camera={{ position: [0, 0, 5.8], fov: 42, near: 0.1, far: 55 }}
       className="scene-canvas"
     >
       <CameraRig />
       <StudioEnvironment />
       <RisingGlitterEffect />
       <LogoStage3D />
-      <Suspense fallback={null}>
-        <SignboardRing3D
-          onSelectProject={onSelectProject}
-          onActiveIndexChange={onActiveProjectChange}
-        />
-      </Suspense>
+      {enableRing && (
+        <Suspense fallback={null}>
+          <SignboardRing3D
+            onSelectProject={onSelectProject}
+            onActiveIndexChange={onActiveProjectChange}
+          />
+        </Suspense>
+      )}
     </Canvas>
   );
-}
+});

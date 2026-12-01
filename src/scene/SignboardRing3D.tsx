@@ -39,7 +39,7 @@ function SignboardItem({
 
   useEffect(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
+    texture.anisotropy = 4;
     texture.needsUpdate = true;
   }, [texture]);
 

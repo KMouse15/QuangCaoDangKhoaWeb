@@ -8,22 +8,23 @@ interface PreloaderSplashProps {
 
 /**
  * 4 hình khối vector SVG dựng lại chính xác tỷ lệ logo DK từ assets/logocty.jpg (viewBox 1147x958).
+ * Lưu ý: Chữ D hở nét bên dưới (không nối liền vào thân cong bên phải) và chân chữ K tách biệt khỏi viền xanh dương.
  */
 // Path 1: Khung tam giác hở màu xanh dương (#0088E8)
 const TRIANGLE_SILHOUETTE =
-  'M 718 354 Q 738 358 750 338 L 574 68 L 62 906 L 1076 906 L 976 766 L 916 766 L 966 840 L 166 840 L 574 178 L 686 352 Q 700 356 718 354 Z';
-const TRIANGLE_DRAW_PATH = 'M 718 348 L 574 122 L 114 874 L 1024 874 L 946 766';
+  'M 718 354 Q 738 358 750 338 L 574 68 L 62 906 L 1076 906 L 984 778 L 922 778 L 964 840 L 166 840 L 574 178 L 686 352 Q 700 356 718 354 Z';
+const TRIANGLE_DRAW_PATH = 'M 718 348 L 574 122 L 114 874 L 1024 874 L 948 778';
 
-// Path 2: Chữ D cách điệu màu đỏ (#D91414) kèm lỗ bên trong (evenodd)
+// Path 2: Chữ D cách điệu HỞ NÉT màu đỏ (#D91414) — đầu móc trái dừng ở x=513, không nối liền vào thân cong
 const D_SILHOUETTE =
-  'M 442 420 L 598 420 C 646 420 666 470 662 544 C 656 648 564 744 398 754 C 476 706 554 646 576 594 L 406 594 Z M 494 474 L 582 474 C 602 474 606 508 602 544 L 486 544 Z';
+  'M 442 420 L 596 420 C 646 420 664 468 660 542 C 652 646 558 736 398 754 C 480 706 574 626 586 536 C 592 492 584 474 564 474 L 494 474 L 486 548 L 513 548 L 513 608 L 406 608 Z';
 const D_DRAW_PATH =
-  'M 398 754 C 520 718 628 632 632 538 C 636 456 602 446 446 446 L 444 570 L 586 570';
+  'M 398 754 C 520 718 622 632 624 538 C 626 456 594 446 446 446 L 444 578 L 510 578';
 
-// Path 3: Thân đứng & chân cong chữ K màu đỏ (#D91414)
+// Path 3: Thân đứng & chân cong chữ K màu đỏ (#D91414) — tách khỏi khung xanh dương
 const K_SILHOUETTE =
-  'M 683 420 L 751 420 L 751 584 C 818 594 878 686 948 754 C 874 756 814 676 751 626 L 751 754 L 683 754 Z';
-const K_LEG_TO_STEM_UP = 'M 948 754 C 878 686 810 618 717 602 L 717 420';
+  'M 683 420 L 751 420 L 751 584 C 824 594 884 682 948 752 C 876 754 814 676 751 626 L 751 754 L 683 754 Z';
+const K_LEG_TO_STEM_UP = 'M 948 752 C 878 686 810 618 717 602 L 717 420';
 const K_STEM_DOWN = 'M 717 602 L 717 754';
 
 // Path 4: Chiếc lá xanh lá (#18A84B) phía trên bên phải chữ K
@@ -31,13 +32,7 @@ const LEAF_SILHOUETTE =
   'M 762 586 C 774 498 844 432 940 394 C 928 486 858 558 762 586 Z';
 
 /**
- * Màn hình Preloader / Splash Screen (~3.3s) dựng logo DK vector nhiều lớp + GSAP Timeline:
- * - 0.0s–1.0s: Chạy nét viền rỗng ruột khung tam giác xanh dương
- * - 0.7s–1.4s: Chạy nét viền rỗng ruột chữ D đỏ từ mũi nhọn dưới lên
- * - 1.1s–1.7s: Chạy nét viền rỗng ruột chân & thân chữ K đỏ từ mũi nhọn chân phải lên
- * - 1.7s–2.1s: Bật "pop" đàn hồi chiếc lá xanh lá (back.out(1.7))
- * - 2.0s–2.7s: Tô đặc bên trong theo hiệu ứng gợn sóng lan tỏa từ tâm + bóng nổi 3D
- * - 2.8s–3.3s: Thu gọn mượt mà vào logo 3D trung tâm của website chính
+ * Màn hình Preloader / Splash Screen (~3.3s) dựng logo DK vector nhiều lớp + GSAP Timeline mượt 60fps.
  */
 export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -92,7 +87,7 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
-      const quick = window.setTimeout(() => finishImmediately(), 450);
+      const quick = window.setTimeout(() => finishImmediately(), 400);
       return () => window.clearTimeout(quick);
     }
 
@@ -143,13 +138,13 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       0.0,
     );
 
-    // Giai đoạn B (0.7s - 1.4s): Chữ D đỏ chạy nét viền từ đầu nhọn phía dưới lên
+    // Giai đoạn B (0.7s - 1.4s): Chữ D đỏ hở nét chạy viền từ mũi nhọn dưới lên
     tl.to(
       dDrawRef.current,
       {
         strokeDashoffset: 0,
         duration: 0.7,
-        ease: 'power2.out',
+        ease: 'power1.out',
       },
       0.7,
     );
@@ -160,7 +155,7 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       {
         strokeDashoffset: 0,
         duration: 0.6,
-        ease: 'power2.out',
+        ease: 'power1.out',
       },
       1.1,
     );
@@ -169,12 +164,12 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       {
         strokeDashoffset: 0,
         duration: 0.28,
-        ease: 'power2.out',
+        ease: 'power1.out',
       },
       1.42,
     );
 
-    // Giai đoạn D (1.7s - 2.1s): Mảng lá xanh lá bật "pop" đàn hồi (0 -> 1.15 -> 1)
+    // Giai đoạn D (1.7s - 2.1s): Mảng lá xanh lá bật "pop" đàn hồi (scale 0 -> 1.15 -> 1)
     tl.to(
       leafGroupRef.current,
       {
@@ -186,7 +181,7 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       1.7,
     );
 
-    // Giai đoạn E (2.0s - 2.7s): Tô đặc đồng loạt kiểu gợn sóng lan tỏa từ tâm + bóng nổi 3D
+    // Giai đoạn E (2.0s - 2.7s): Tô đặc đồng loạt kiểu gợn sóng lan tỏa từ tâm + highlight 3D bevel
     tl.to(
       rippleClipCircleRef.current,
       {
@@ -230,7 +225,7 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
     tl.to(
       outlineLayerRef.current,
       {
-        opacity: 0.18,
+        opacity: 0.16,
         duration: 0.4,
         ease: 'power2.out',
       },
@@ -247,14 +242,15 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
       2.05,
     );
 
-    // Kết thúc (2.8s - 3.3s): Thu gọn mượt mà vào logo 3D trung tâm và mờ dần màn hình preloader
+    // Kết thúc (2.8s - 3.3s): Thu gọn mượt vào logo 3D trung tâm của website chính
     tl.to(
       logoWrapRef.current,
       {
-        scale: 0.78,
+        scale: 0.8,
         opacity: 0,
         duration: 0.5,
         ease: 'power3.inOut',
+        force3D: true,
       },
       2.8,
     );
@@ -289,7 +285,6 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
             aria-hidden="true"
           >
             <defs>
-              {/* Mask hướng chạy nét cho từng đường Path 1, 2, 3 */}
               <mask id="mask-path1-tri" maskUnits="userSpaceOnUse">
                 <path
                   ref={triDrawRef}
@@ -321,12 +316,10 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
                 </g>
               </mask>
 
-              {/* ClipPath lan tỏa từ tâm logo cho hiệu ứng tô đặc kiểu gợn sóng */}
               <clipPath id="ripple-fill-clip">
                 <circle ref={rippleClipCircleRef} cx="574" cy="520" r="0" />
               </clipPath>
 
-              {/* Gradient 3D Bevel khớp ảnh logocty.jpg */}
               <linearGradient id="dk-blue-3d" x1="15%" y1="10%" x2="85%" y2="92%">
                 <stop offset="0%" stopColor="#42b7ff" />
                 <stop offset="45%" stopColor="#0088E8" />
@@ -344,16 +337,10 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
                 <stop offset="50%" stopColor="#18A84B" />
                 <stop offset="100%" stopColor="#0e6e30" />
               </linearGradient>
-
-              {/* Bóng đổ chiều sâu 3D mềm */}
-              <filter id="dk-3d-shadow" x="-15%" y="-15%" width="130%" height="135%">
-                <feDropShadow dx="0" dy="14" stdDeviation="14" floodColor="#000000" floodOpacity="0.6" />
-              </filter>
             </defs>
 
             {/* LỚP 1: NÉT VIỀN RỖNG RUỘT (Giai đoạn A, B, C) */}
             <g ref={outlineLayerRef}>
-              {/* Path 1: Khung tam giác hở xanh dương #0088E8 */}
               <path
                 d={TRIANGLE_SILHOUETTE}
                 fill="none"
@@ -363,18 +350,15 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
                 mask="url(#mask-path1-tri)"
               />
 
-              {/* Path 2: Chữ D cách điệu đỏ #D91414 */}
               <path
                 d={D_SILHOUETTE}
                 fill="none"
-                fillRule="evenodd"
                 stroke="#D91414"
                 strokeWidth="5"
                 strokeLinejoin="round"
                 mask="url(#mask-path2-d)"
               />
 
-              {/* Path 3: Thân & chân chữ K đỏ #D91414 */}
               <path
                 d={K_SILHOUETTE}
                 fill="none"
@@ -394,7 +378,7 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
                 strokeWidth="5"
                 strokeLinejoin="round"
               />
-              <g clipPath="url(#ripple-fill-clip)" filter="url(#dk-3d-shadow)">
+              <g clipPath="url(#ripple-fill-clip)">
                 <path d={LEAF_SILHOUETTE} fill="url(#dk-green-3d)" />
                 <path
                   d="M 782 562 C 804 494 862 442 924 410"
@@ -407,12 +391,11 @@ export function PreloaderSplash({ onComplete }: PreloaderSplashProps) {
             </g>
 
             {/* LỚP 2: TÔ ĐẶC BÊN TRONG THEO HIỆU ỨNG GỢN SÓNG TỪ TÂM (Giai đoạn E) */}
-            <g clipPath="url(#ripple-fill-clip)" filter="url(#dk-3d-shadow)">
+            <g clipPath="url(#ripple-fill-clip)">
               <path d={TRIANGLE_SILHOUETTE} fill="url(#dk-blue-3d)" />
-              <path d={D_SILHOUETTE} fill="url(#dk-red-3d)" fillRule="evenodd" />
+              <path d={D_SILHOUETTE} fill="url(#dk-red-3d)" />
               <path d={K_SILHOUETTE} fill="url(#dk-red-3d)" />
 
-              {/* Lớp highlight bevel 3D sáng mép trên giống logo gốc */}
               <g ref={bevelHighlightRef} fill="none" strokeLinecap="round" strokeLinejoin="round">
                 <path
                   d="M 574 92 L 106 882 M 574 92 L 728 338"

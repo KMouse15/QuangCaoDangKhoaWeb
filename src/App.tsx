@@ -15,7 +15,10 @@ import { SIGNBOARD_PROJECTS, type SignboardProject } from './data/signboards';
 import { SHOWCASE_SIX_SLOTS, type ShowcaseSlot } from './data/showcaseGallery';
 import type { PartnerBrand } from './data/partners';
 import { ExperienceCanvas } from './scene/ExperienceCanvas';
-import { ScrollProgressNav } from './components/ScrollProgressNav';
+import {
+  ScrollProgressNav,
+  type ScrollProgressNavHandle,
+} from './components/ScrollProgressNav';
 import { PartnerMarquee } from './components/PartnerMarquee';
 import { SignboardStripCarousel } from './components/SignboardStripCarousel';
 import { SiteFooter } from './components/SiteFooter';
@@ -35,10 +38,13 @@ export function App() {
   const experienceSectionRef = useRef<HTMLElement>(null);
   const sixSectionRef = useRef<HTMLElement>(null);
   const stripSectionRef = useRef<HTMLElement>(null);
+  const topBarRef = useRef<HTMLElement>(null);
+  const stage1PanelRef = useRef<HTMLDivElement>(null);
+  const stage2PanelRef = useRef<HTMLDivElement>(null);
+  const scrollNavRef = useRef<ScrollProgressNavHandle>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const stageRef = useRef<StageId>('brand');
 
-  const [progress, setProgress] = useState(0);
-  const [in3DZone, setIn3DZone] = useState(true);
   const [activeStage, setActiveStage] = useState<StageId>('brand');
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<SignboardProject | null>(null);
@@ -49,13 +55,13 @@ export function App() {
   const isModalOpen = Boolean(selectedProject) || quoteModalOpen;
   const lockScroll = isModalOpen || showPreloader;
 
-  // Khởi tạo Lenis + GSAP ScrollTrigger riêng cho vùng 3D (0% -> 100%) và theo dõi 2 phần lớn bên dưới
+  // Khởi tạo Lenis + GSAP ScrollTrigger — cập nhật tiến độ trực tiếp qua DOM refs để tránh re-render React mỗi frame cuộn
   useEffect(() => {
     const expSection = experienceSectionRef.current;
     if (!expSection) return;
 
     const lenis = new Lenis({
-      duration: 1.18,
+      duration: 1.12,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.35,
@@ -73,7 +79,35 @@ export function App() {
     gsap.ticker.add(tickerCb);
     gsap.ticker.lagSmoothing(0);
 
-    // Trigger 0% -> 100% chỉ gói gọn trong chiều cao của khu vực 3D
+    const applyVisualProgress = (p: number, stillIn3D: boolean) => {
+      const s1Opacity = Math.max(0, Math.min(1, 1 - (p - 0.19) / 0.1));
+      const s2Opacity = Math.max(0, Math.min(1, (p - 0.26) / 0.08));
+
+      if (stage1PanelRef.current) {
+        const el = stage1PanelRef.current;
+        el.style.opacity = String(s1Opacity);
+        el.style.transform = `translate3d(0, ${(1 - s1Opacity) * 18}px, 0)`;
+        el.style.pointerEvents = s1Opacity > 0.35 ? 'auto' : 'none';
+        el.setAttribute('aria-hidden', s1Opacity <= 0.1 ? 'true' : 'false');
+      }
+
+      if (stage2PanelRef.current) {
+        const el = stage2PanelRef.current;
+        el.style.opacity = String(s2Opacity);
+        el.style.transform = `translate3d(0, ${(1 - s2Opacity) * 16}px, 0)`;
+        el.style.pointerEvents = s2Opacity > 0.35 ? 'auto' : 'none';
+        el.setAttribute('aria-hidden', s2Opacity <= 0.1 ? 'true' : 'false');
+      }
+
+      if (topBarRef.current) {
+        topBarRef.current.classList.toggle('is-scrolled', !stillIn3D);
+      }
+
+      scrollNavRef.current?.updateProgress(p, stillIn3D);
+    };
+
+    applyVisualProgress(0, true);
+
     const trigger3D = ScrollTrigger.create({
       trigger: expSection,
       start: 'top top',
@@ -82,16 +116,19 @@ export function App() {
       onUpdate: (self) => {
         const p = clamp01(self.progress);
         scrollState.progress = p;
-        setProgress(p);
 
         const expRect = expSection.getBoundingClientRect();
         const stillIn3D = expRect.bottom > window.innerHeight * 0.45;
-        setIn3DZone(stillIn3D);
+
+        applyVisualProgress(p, stillIn3D);
 
         if (stillIn3D) {
           const st3d = getStageFrom3DProgress(p);
           scrollState.stage = st3d;
-          setActiveStage(st3d);
+          if (stageRef.current !== st3d) {
+            stageRef.current = st3d;
+            setActiveStage(st3d);
+          }
         }
       },
     });
@@ -100,16 +137,28 @@ export function App() {
       trigger: sixSectionRef.current,
       start: 'top 52%',
       end: 'bottom 48%',
-      onEnter: () => setActiveStage('six-grid'),
-      onEnterBack: () => setActiveStage('six-grid'),
+      onEnter: () => {
+        stageRef.current = 'six-grid';
+        setActiveStage('six-grid');
+      },
+      onEnterBack: () => {
+        stageRef.current = 'six-grid';
+        setActiveStage('six-grid');
+      },
     });
 
     const stripTrigger = ScrollTrigger.create({
       trigger: stripSectionRef.current,
       start: 'top 55%',
       end: 'bottom bottom',
-      onEnter: () => setActiveStage('board-strip'),
-      onEnterBack: () => setActiveStage('board-strip'),
+      onEnter: () => {
+        stageRef.current = 'board-strip';
+        setActiveStage('board-strip');
+      },
+      onEnterBack: () => {
+        stageRef.current = 'board-strip';
+        setActiveStage('board-strip');
+      },
     });
 
     return () => {
@@ -163,7 +212,7 @@ export function App() {
     const targetY = Math.max(0, Math.min(max3DScroll, max3DScroll * clamp01(targetProgress)));
 
     if (lenis) {
-      lenis.scrollTo(targetY, { duration: 1.1 });
+      lenis.scrollTo(targetY, { duration: 1.05 });
     } else {
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
@@ -175,7 +224,7 @@ export function App() {
     if (!el) return;
 
     if (lenis) {
-      lenis.scrollTo(el, { offset: -74, duration: 1.15 });
+      lenis.scrollTo(el, { offset: -74, duration: 1.1 });
     } else {
       el.scrollIntoView({ behavior: 'smooth' });
     }
@@ -231,22 +280,26 @@ export function App() {
     [openQuoteModal],
   );
 
-  const currentProject = SIGNBOARD_PROJECTS[activeProjectIndex] ?? SIGNBOARD_PROJECTS[0];
-
-  // Độ mờ chuyển cảnh trong phần 3D (0% -> 100%)
-  const stage1Opacity = Math.max(0, Math.min(1, 1 - (progress - 0.19) / 0.1));
-  const stage2Opacity = Math.max(0, Math.min(1, (progress - 0.26) / 0.08));
-
   const handlePreloaderComplete = useCallback(() => {
     setShowPreloader(false);
   }, []);
+
+  const handleSelectProject = useCallback((project: SignboardProject) => {
+    setSelectedProject(project);
+  }, []);
+
+  const handleActiveProjectChange = useCallback((idx: number) => {
+    setActiveProjectIndex(idx);
+  }, []);
+
+  const currentProject = SIGNBOARD_PROJECTS[activeProjectIndex] ?? SIGNBOARD_PROJECTS[0];
 
   return (
     <div className="app-root">
       {showPreloader && <PreloaderSplash onComplete={handlePreloaderComplete} />}
 
       {/* Header cố định trên cùng */}
-      <header className={`top-bar ${in3DZone ? '' : 'is-scrolled'}`}>
+      <header ref={topBarRef} className="top-bar">
         <a
           href="#top"
           className="brand-lockup"
@@ -282,7 +335,7 @@ export function App() {
         </div>
       </header>
 
-      {/* PHẦN TRẢI NGHIỆM 3D (0% - 100%): Logo 3D -> Vòng tròn bảng hiệu 3D & Dải thương hiệu đối tác */}
+      {/* PHẦN TRẢI NGHIỆM 3D (0% - 100%) */}
       <section
         ref={experienceSectionRef}
         className="experience-section"
@@ -292,22 +345,15 @@ export function App() {
         <div className="viewport-stage" id="hero-stage">
           <div className="studio-backdrop" aria-hidden="true" />
 
+          {/* Chỉ nạp 8 texture vòng bảng hiệu sau khi Preloader xong để Preloader chạy mượt 60fps */}
           <ExperienceCanvas
-            onSelectProject={(project) => setSelectedProject(project)}
-            onActiveProjectChange={(idx) => setActiveProjectIndex(idx)}
+            enableRing={!showPreloader}
+            onSelectProject={handleSelectProject}
+            onActiveProjectChange={handleActiveProjectChange}
           />
 
           <div className="hud-layer">
-            {/* Giai đoạn 1 (0% - 30%): Logo 3D & giới thiệu */}
-            <div
-              className="stage-panel stage-panel--brand"
-              style={{
-                opacity: stage1Opacity,
-                transform: `translateY(${(1 - stage1Opacity) * 18}px)`,
-                pointerEvents: stage1Opacity > 0.35 ? 'auto' : 'none',
-              }}
-              aria-hidden={stage1Opacity <= 0.1}
-            >
+            <div ref={stage1PanelRef} className="stage-panel stage-panel--brand">
               <h1 className="brand-headline">{SITE_CONFIG.companyName}</h1>
               <p className="brand-summary">{SITE_CONFIG.heroDescription}</p>
               <div className="brand-actions">
@@ -330,15 +376,11 @@ export function App() {
               </div>
             </div>
 
-            {/* Giai đoạn 2 (30% - 100%): Vòng tròn bảng hiệu 3D & dải đối tác chạy ngang trái-sang-phải */}
             <div
+              ref={stage2PanelRef}
               className="stage-panel stage-panel--showcase"
-              style={{
-                opacity: stage2Opacity,
-                transform: `translateY(${(1 - stage2Opacity) * 16}px)`,
-                pointerEvents: stage2Opacity > 0.35 ? 'auto' : 'none',
-              }}
-              aria-hidden={stage2Opacity <= 0.1}
+              style={{ opacity: 0, pointerEvents: 'none' }}
+              aria-hidden="true"
             >
               <div className="showcase-dock">
                 <div className="showcase-dock__info">
@@ -387,7 +429,7 @@ export function App() {
         </div>
       </section>
 
-      {/* PHẦN LỚN 1 (Tách riêng ngoài 0-100%): Bố cục 6 phần ảnh công trình minh họa */}
+      {/* PHẦN LỚN 1: 6 hạng mục công trình minh họa */}
       <section
         ref={sixSectionRef}
         id="showcase-six-section"
@@ -440,7 +482,7 @@ export function App() {
         </div>
       </section>
 
-      {/* PHẦN LỚN 2 (Tách riêng hoàn toàn): 1 hàng ngang ảnh bảng hiệu chạy từng tấm từng tấm */}
+      {/* PHẦN LỚN 2: 1 hàng ngang ảnh bảng hiệu chạy từng tấm từng tấm */}
       <section
         ref={stripSectionRef}
         id="board-strip-section"
@@ -454,7 +496,7 @@ export function App() {
             </div>
           </div>
 
-          <SignboardStripCarousel onSelectProject={(project) => setSelectedProject(project)} />
+          <SignboardStripCarousel onSelectProject={handleSelectProject} />
         </div>
       </section>
 
@@ -464,8 +506,7 @@ export function App() {
       />
 
       <ScrollProgressNav
-        progress={progress}
-        in3DZone={in3DZone}
+        ref={scrollNavRef}
         activeStage={activeStage}
         onSelectStage={handleSelectStage}
       />
