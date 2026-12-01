@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T20:49:00+07:00",
+  "title": "Design System: Công ty TNHH Quảng Cáo Đăng Khoa",
+  "extensions": {
+    "colorMeta": {
+      "studio-void": {
+        "role": "neutral",
+        "displayName": "Studio Void",
+        "canonical": "#0b0d10",
+        "tonalRamp": ["#060709", "#0b0d10", "#11141a", "#161a22", "#222834", "#3b4354", "#8b93a2", "#f3f4f6"]
+      },
+      "accent-brass": {
+        "role": "primary",
+        "displayName": "Warm Brass LED",
+        "canonical": "#e4b86b",
+        "tonalRamp": ["#3a2c12", "#694f22", "#9c7838", "#c89b4f", "#e4b86b", "#f0c982", "#f7ddb0", "#fdf1da"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Tên thương hiệu chính ở Giai đoạn 1." },
+      "headline": { "displayName": "Headline", "purpose": "Thông điệp chốt hạ Giai đoạn 3 và tiêu đề modal." },
+      "title": { "displayName": "Title", "purpose": "Tên công trình đang đối diện ở Giai đoạn 2." },
+      "body": { "displayName": "Body", "purpose": "Mô tả năng lực thi công và thông số bảng hiệu." },
+      "label": { "displayName": "Label", "purpose": "Điều hướng giai đoạn, nhãn input và phần trăm cuộn." }
+    },
+    "shadows": [
+      {
+        "name": "dock-elevation",
+        "value": "0 20px 44px rgba(0, 0, 0, 0.5)",
+        "purpose": "Tách khối thông tin công trình và thẻ chốt hạ khỏi nền WebGL."
+      },
+      {
+        "name": "modal-elevation",
+        "value": "0 32px 72px rgba(0, 0, 0, 0.65)",
+        "purpose": "Tạo chiều sâu rõ ràng cho modal chi tiết bảng hiệu và form báo giá."
+      }
+    ],
+    "motion": [
+      {
+        "name": "lenis-scroll",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Cuộn mượt Lenis đồng bộ 1:1 với GSAP ScrollTrigger và vòng lặp Three.js."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "767px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Nút hành động chính nhận báo giá hoặc chuyển giai đoạn.",
+      "html": "<button class=\"ds-btn-primary\">Nhận báo giá làm bảng hiệu</button>",
+      "css": ".ds-btn-primary { background: #e4b86b; color: #0b0d10; padding: 0.86rem 1.4rem; border-radius: 10px; border: 1px solid transparent; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease; } .ds-btn-primary:hover { background: #f0c982; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #e4b86b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Stage Switcher",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "Thanh nhảy nhanh giữa 3 giai đoạn Thương hiệu, Công trình và Báo giá.",
+      "html": "<nav class=\"ds-stage-nav\"><button class=\"ds-stage-btn is-active\">Thương hiệu</button><button class=\"ds-stage-btn\">Công trình</button><button class=\"ds-stage-btn\">Báo giá</button></nav>",
+      "css": ".ds-stage-nav { display: inline-flex; gap: 0.35rem; padding: 0.35rem; border-radius: 999px; background: #11141a; border: 1px solid rgba(255,255,255,0.1); } .ds-stage-btn { padding: 0.44rem 0.9rem; border-radius: 999px; border: 0; background: transparent; color: #8b93a2; font-size: 0.82rem; font-weight: 500; cursor: pointer; } .ds-stage-btn.is-active { background: #e4b86b; color: #0b0d10; font-weight: 600; }"
+    },
+    {
+      "name": "Quote Input Field",
+      "kind": "input",
+      "refersTo": "button-secondary",
+      "description": "Ô nhập liệu trong modal yêu cầu báo giá.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Ví dụ: Anh Minh — Cửa hàng Cà phê...\" />",
+      "css": ".ds-input { width: 100%; padding: 0.72rem 0.88rem; background: #161a22; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; font-size: 0.92rem; } .ds-input:focus { border-color: #e4b86b; outline: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Studio Ánh Sáng Bảng Hiệu",
+    "overview": "Giao diện được xây dựng như một phòng trưng bày 3D tối màu nơi ánh sáng studio chiếu trực tiếp lên logo 3D thương hiệu Đăng Khoa, vòng tròn 8 công trình bảng hiệu thực tế và nhân vật đại diện dẫn hướng tới hành động nhận báo giá. Các lớp giao diện HTML lùi về rìa màn hình với nền tối đặc và viền mảnh để nhường toàn bộ sân khấu trung tâm cho vật thể WebGL.",
+    "keyCharacteristics": [
+      "Nền studio tối chuyển từ #0b0d10 đến #14171d kết hợp bụi sáng chuyển động nhẹ.",
+      "Sắc vàng đồng #e4b86b gợi ánh sáng LED hắt chân chữ nổi Inox, giữ vai trò điểm nhấn duy nhất cho CTA và chỉ báo tiến độ.",
+      "Toàn bộ chuyển động gắn trực tiếp với tiến độ cuộn 0%–100% qua Lenis và GSAP ScrollTrigger."
+    ],
+    "rules": [
+      {
+        "name": "The Brass Restraint Rule",
+        "body": "Sắc vàng đồng #e4b86b chỉ dùng cho nút hành động chính, chỉ số giai đoạn đang hoạt động và điểm nhấn trạng thái — không dùng làm nền mảng lớn hay chữ trang trí.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do giữ lớp HUD có pointer-events: none trên vùng trống để người dùng rê chuột và click trực tiếp vào bảng hiệu trong không gian 3D.",
+      "Do nạp đầy đủ subset tiếng Việt cho Bricolage Grotesque và Be Vietnam Pro qua /fonts/."
+    ],
+    "donts": [
+      "Don't đặt nhãn kicker/eyebrow nhỏ phía trên tiêu đề chính.",
+      "Don't đánh số thứ tự (01 / 02 / 03) cho các nút chuyển giai đoạn hoặc tiêu đề.",
+      "Don't thêm chữ chuyển sắc (gradient text) hay hiệu ứng glassmorphism làm mờ nền quá mức che khuất vật thể 3D."
+    ]
+  }
+}

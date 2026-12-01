@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.impeccable/review/
+.impeccable/tmp/
+.impeccable/hook.cache.json
