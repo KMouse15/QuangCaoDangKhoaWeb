@@ -20,13 +20,12 @@ export const SITE_CONFIG = {
   logoImage: logoCompanyUrl,
 
   contact: {
-    // Thay bằng số điện thoại / Zalo thật của công ty khi xuất bản
-    hotlineDisplay: '0909 000 000 (Mẫu liên hệ)',
-    hotlineHref: 'tel:0909000000',
-    zaloHref: 'https://zalo.me/0909000000',
-    email: 'tuvan@quangcaodangkhoa.vn',
-    address: 'TP. Hồ Chí Minh & các tỉnh lân cận',
-    workingHours: 'Thứ 2 – Thứ 7 · 08:00 – 18:00',
+    hotlineDisplay: '0907 841 995',
+    hotlineHref: 'tel:0907841995',
+    zaloHref: 'https://zalo.me/0907841995',
+    email: 'dangkhoaad@gmail.com',
+    address: '575A Nguyễn Ảnh Thủ, Phường Tân Thới Hiệp, TP.HCM',
+    workingHours: 'Thứ 2 – Chủ nhật · 07:00 – 21:00',
   },
 
   sixSection: {
