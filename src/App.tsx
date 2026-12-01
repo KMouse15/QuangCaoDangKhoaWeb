@@ -5,9 +5,6 @@ import Lenis from 'lenis';
 import {
   ArrowDown,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
   Phone,
 } from 'lucide-react';
 import { SITE_CONFIG, type StageAnchor } from './data/siteConfig';
@@ -19,6 +16,7 @@ import {
   ScrollProgressNav,
   type ScrollProgressNavHandle,
 } from './components/ScrollProgressNav';
+import { ShowcaseDock, type ShowcaseDockHandle } from './components/ShowcaseDock';
 import { PartnerMarquee } from './components/PartnerMarquee';
 import { SignboardStripCarousel } from './components/SignboardStripCarousel';
 import { SiteFooter } from './components/SiteFooter';
@@ -42,11 +40,11 @@ export function App() {
   const stage1PanelRef = useRef<HTMLDivElement>(null);
   const stage2PanelRef = useRef<HTMLDivElement>(null);
   const scrollNavRef = useRef<ScrollProgressNavHandle>(null);
+  const showcaseDockRef = useRef<ShowcaseDockHandle>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const stageRef = useRef<StageId>('brand');
 
   const [activeStage, setActiveStage] = useState<StageId>('brand');
-  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<SignboardProject | null>(null);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteProjectRef, setQuoteProjectRef] = useState<SignboardProject | null>(null);
@@ -289,10 +287,15 @@ export function App() {
   }, []);
 
   const handleActiveProjectChange = useCallback((idx: number) => {
-    setActiveProjectIndex(idx);
+    showcaseDockRef.current?.setActiveIndex(idx);
   }, []);
 
-  const currentProject = SIGNBOARD_PROJECTS[activeProjectIndex] ?? SIGNBOARD_PROJECTS[0];
+  const handleStepProject = useCallback(
+    (delta: number) => {
+      jumpToProjectIndex(scrollState.activeProjectIndex + delta);
+    },
+    [jumpToProjectIndex],
+  );
 
   return (
     <div className="app-root">
@@ -382,46 +385,11 @@ export function App() {
               style={{ opacity: 0, pointerEvents: 'none' }}
               aria-hidden="true"
             >
-              <div className="showcase-dock">
-                <div className="showcase-dock__info">
-                  <span className="showcase-dock__counter">
-                    Công trình {activeProjectIndex + 1} / {SIGNBOARD_PROJECTS.length} ·{' '}
-                    {currentProject.category}
-                  </span>
-                  <h2 className="showcase-dock__title">{currentProject.client}</h2>
-                  <p className="showcase-dock__materials">{currentProject.materials}</p>
-                </div>
-
-                <div className="showcase-dock__controls">
-                  <div className="showcase-dock__steppers">
-                    <button
-                      type="button"
-                      className="icon-step-btn"
-                      onClick={() => jumpToProjectIndex(activeProjectIndex - 1)}
-                      aria-label="Công trình trước"
-                    >
-                      <ChevronLeft size={18} strokeWidth={2} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-step-btn"
-                      onClick={() => jumpToProjectIndex(activeProjectIndex + 1)}
-                      aria-label="Công trình tiếp theo"
-                    >
-                      <ChevronRight size={18} strokeWidth={2} />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setSelectedProject(currentProject)}
-                  >
-                    <Eye size={16} strokeWidth={1.9} aria-hidden="true" />
-                    <span>Chi tiết bảng hiệu</span>
-                  </button>
-                </div>
-              </div>
+              <ShowcaseDock
+                ref={showcaseDockRef}
+                onStepProject={handleStepProject}
+                onSelectProject={handleSelectProject}
+              />
 
               <PartnerMarquee onSelectBrand={handleSelectPartnerBrand} />
             </div>

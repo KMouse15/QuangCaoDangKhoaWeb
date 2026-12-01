@@ -44,7 +44,7 @@ function buildDkLogoGeometries() {
     depth: 0.19,
   });
 
-  // 2. Chữ D đỏ HỞ NÉT giống ảnh gốc: móc trái dừng lại ở x=512, không nối liền vào thân cong bên phải
+  // 2. Chữ D đỏ HỞ NÉT giống ảnh gốc: nét trong xéo chéo xuống mũi nhọn sắc ở góc dưới-phải của móc trái (không vuông, không nối liền)
   const dShape = new THREE.Shape();
   dShape.moveTo(px(442), py(420));
   dShape.lineTo(px(596), py(420));
@@ -53,10 +53,9 @@ function buildDkLogoGeometries() {
   dShape.bezierCurveTo(px(480), py(706), px(574), py(626), px(586), py(536));
   dShape.bezierCurveTo(px(592), py(492), px(584), py(474), px(564), py(474));
   dShape.lineTo(px(494), py(474));
-  dShape.lineTo(px(486), py(548));
-  dShape.lineTo(px(513), py(548));
-  dShape.lineTo(px(513), py(608));
-  dShape.lineTo(px(406), py(608));
+  dShape.lineTo(px(485), py(548));
+  dShape.lineTo(px(528), py(610));
+  dShape.lineTo(px(406), py(610));
   dShape.closePath();
 
   const dGeo = new THREE.ExtrudeGeometry(dShape, extrudeMain);
